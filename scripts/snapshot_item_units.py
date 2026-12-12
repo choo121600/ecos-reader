@@ -21,6 +21,8 @@ import os
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 import ecos
 import ecos.constants as c
 from ecos.parser import parse_response
@@ -61,6 +63,24 @@ def library_stat_codes() -> set[str]:
     return codes
 
 
+def _extract_item_units_and_cycles(df: pd.DataFrame) -> tuple[dict[str, list[str]], list[str]]:
+    """list_items DataFrame에서 {item_code: [units...]}와 cycles 목록을 추출한다.
+
+    pandas 3.x 기본 문자열 dtype(StringDtype)은 결측값을 None 대신 NaN으로
+    표현하므로 pd.isna()로 정규화해 기존 스냅샷 계약("None")을 유지한다.
+    """
+    m: dict[str, set[str]] = {}
+    cycles: set[str] = set()
+    for r in df.to_dict("records"):
+        unit_val = r.get("unit")
+        unit_str = "None" if pd.isna(unit_val) else str(unit_val)
+        m.setdefault(str(r["item_code"]), set()).add(unit_str)
+        cycle_val = r.get("cycle")
+        if pd.notna(cycle_val) and cycle_val:
+            cycles.add(str(cycle_val))
+    return {k: sorted(v) for k, v in sorted(m.items())}, sorted(cycles)
+
+
 def fetch_live() -> tuple[dict, dict]:
     """(item_catalog, table_structure) 를 라이브 ECOS 에서 수집한다."""
     ecos.set_api_key(os.environ["ECOS_API_KEY"])
@@ -69,17 +89,13 @@ def fetch_live() -> tuple[dict, dict]:
     structure: dict = {}
     for sc in sorted(library_stat_codes()):
         df = ecos.list_items(sc)
-        m: dict[str, set] = {}
-        cycles: set[str] = set()
-        for r in df.to_dict("records"):
-            m.setdefault(r["item_code"], set()).add(str(r.get("unit")))
-            if r.get("cycle"):
-                cycles.add(str(r["cycle"]))
-        catalog[sc] = {k: sorted(v) for k, v in sorted(m.items())}
+        table_catalog, table_cycles = _extract_item_units_and_cycles(df)
+        catalog[sc] = table_catalog
 
         # 축 구조 probe — 선호 주기로 1회 조회해 item_codeN distinct 수를 센다.
         period = next(
-            (p for p in _PERIOD_PREF if p in cycles), sorted(cycles)[0] if cycles else "M"
+            (p for p in _PERIOD_PREF if p in table_cycles),
+            table_cycles[0] if table_cycles else "M",
         )
         s, e = _WINDOWS[period]
         adf = parse_response(
@@ -91,7 +107,7 @@ def fetch_live() -> tuple[dict, dict]:
                 vals = [x for x in adf[ax].dropna().unique() if str(x) != ""]
                 if vals:
                     axes[ax] = len(vals)
-        structure[sc] = {"cycles": sorted(cycles), "axes": axes}
+        structure[sc] = {"cycles": table_cycles, "axes": axes}
     return catalog, structure
 
 
