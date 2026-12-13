@@ -1,0 +1,75 @@
+name: Refresh Item Snapshots
+
+# 오프라인 매핑 정합성 가드(tests/test_mapping_consistency.py)가 기준 데이터로 쓰는
+# ECOS 항목/구조 스냅샷(tests/fixtures/ecos_item_catalog.json, ecos_table_structure.json)을
+# 라이브 ECOS에서 재생성한다. 수동 트리거 전용이며, 변경이 있으면 리뷰용 PR을 연다
+# (auto-merge 미사용 — drift 내용을 검토한 뒤 병합).
+#
+# ECOS rate limit(3분간 300회 / 초과 시 30분 차단) 주의:
+# 본 스크립트는 ~56개 통계표 × 2 = ~112회 호출한다.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-item-snapshots
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Regenerate item & structure snapshots
+    runs-on: ubuntu-latest
+    # fork에는 secret이 없으므로 upstream에서만 실행
+    if: github.repository == 'choo121600/ecos-reader'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Sync dev dependencies
+        run: uv sync --extra dev --python 3.12
+
+      - name: Regenerate item & structure snapshots
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: uv run python scripts/snapshot_item_units.py
+
+      # GITHUB_TOKEN으로 만든 PR에는 pull_request 워크플로(CI)가 트리거되지 않아
+      # main ruleset의 필수 체크가 영원히 대기한다. 전용 GitHub App(ecos-reader-bot)
+      # 토큰으로 PR을 만든다.
+      - name: Generate app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.CATALOG_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.CATALOG_BOT_PRIVATE_KEY }}
+
+      - name: Create Pull Request if snapshots changed
+        id: cpr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          commit-message: "chore: ECOS 항목·구조 스냅샷 갱신"
+          title: "chore: ECOS 항목·구조 스냅샷 갱신"
+          body: |
+            ECOS 라이브 응답 기준으로 재생성된 항목/구조 스냅샷입니다.
+
+            - 생성: `scripts/snapshot_item_units.py`
+            - 파일: `tests/fixtures/ecos_item_catalog.json`, `tests/fixtures/ecos_table_structure.json`
+
+            🤖 Refresh Item Snapshots 워크플로 자동 생성 (리뷰 후 수동 병합)
+          branch: chore/refresh-item-snapshots
+          delete-branch: true
+          add-paths: |
+            tests/fixtures/ecos_item_catalog.json
+            tests/fixtures/ecos_table_structure.json
+          labels: chore

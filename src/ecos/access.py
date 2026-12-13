@@ -130,8 +130,10 @@ def _resolve_item_codes(item_code: str | list[str] | None) -> list[str]:
 
 def _is_empty_axis(series: pd.Series) -> bool:
     """항목축 컬럼이 전부 빈 문자열/결측이면 True (ADR §2.2 빈 축 제거)."""
-    stripped = series.fillna("").astype(str).str.strip()
-    return bool((stripped == "").all())
+    non_null = series.dropna()
+    if non_null.empty:
+        return True
+    return bool((non_null.astype(str).str.strip() == "").all())
 
 
 def _to_tidy(df: pd.DataFrame) -> pd.DataFrame:

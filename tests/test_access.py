@@ -6,11 +6,13 @@
 
 from __future__ import annotations
 
+import warnings
+
 import pandas as pd
 import pytest
 
 import ecos
-from ecos.access import _resolve_item_codes, normalize_period
+from ecos.access import _is_empty_axis, _resolve_item_codes, normalize_period
 
 from .conftest import make_empty_response, make_statistic_search_response
 
@@ -404,6 +406,46 @@ class TestListItems:
         client = _ItemStubClient(make_empty_response())
         df = ecos.list_items("722Y001", client=client)
         assert df.empty
+
+
+class TestIsEmptyAxis:
+    def test_all_nan_float64_no_warning(self):
+        # pandas 3.x/4.x: float64 전량 결측 시리즈에 fillna("") 시 Pandas4Warning 방지
+        series = pd.Series([float("nan"), float("nan")], dtype="float64")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _is_empty_axis(series) is True
+
+    @pytest.mark.parametrize("dtype", ["float64", "object"])
+    def test_empty_series_no_warning(self, dtype):
+        series = pd.Series([], dtype=dtype)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _is_empty_axis(series) is True
+
+    def test_whitespace_and_nulls_object_dtype_no_warning(self):
+        series = pd.Series(["", "   ", None, float("nan"), pd.NA], dtype="object")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _is_empty_axis(series) is True
+
+    def test_whitespace_and_nulls_default_string_dtype_no_warning(self):
+        series = pd.Series(["", " \t ", None, float("nan")])
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _is_empty_axis(series) is True
+
+    def test_mixed_non_empty_string_returns_false(self):
+        series = pd.Series(["0101000", None, ""])
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _is_empty_axis(series) is False
+
+    def test_non_empty_numeric_series_returns_false(self):
+        series = pd.Series([1.5, float("nan")], dtype="float64")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _is_empty_axis(series) is False
 
 
 def test_public_exports():
