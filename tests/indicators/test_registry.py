@@ -132,7 +132,7 @@ class TestAliasDelegation:
         responses.add(
             responses.GET,
             url=re.compile(r".*"),
-            json=make_statistic_search_response(stat_code="901Y013", item_code1="A"),
+            json=make_statistic_search_response(stat_code="901Y013", item_code1="C"),
             status=200,
         )
         df = ecos.get_fiscal_balance(start_date="202401", end_date="202403")

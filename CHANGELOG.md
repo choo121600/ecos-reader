@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **`get_fiscal_balance()`가 통합재정수지가 아닌 총수입을 반환하던 버그를 수정했다.** 통계표
+  `901Y013`의 항목을 `A`(총수입)에서 `C`(통합재정수지)로 바로잡았다. **반환값이 바뀐다**
+  (예: 2023년 1월 59,692 → 10,278십억원). `get_indicator("fiscal_balance")`도 같다. 기존처럼
+  총수입이 필요하면 `get_series("901Y013", "M", item_code="A", ...)`를 사용한다.
+- 재정 지표 문서: 값이 연초부터의 누계임을 밝히고, 월별 값을 합산하던 잘못된 예제를 고쳤다.
 - `get_series()`: 항목축이 전부 결측인 표를 pandas 3.x에서 조회할 때 나던 `Pandas4Warning`을
   제거했다. 반환값은 같다. (#207)
 

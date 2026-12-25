@@ -24,16 +24,16 @@ class TestGetFiscalBalance:
             "StatisticSearch": {
                 "row": [
                     {
-                        "STAT_CODE": "301Y013",
+                        "STAT_CODE": "901Y013",
                         "TIME": "202401",
                         "DATA_VALUE": "-5.20",
-                        "UNIT_NAME": "조원",
+                        "UNIT_NAME": "십억원",
                     },
                     {
-                        "STAT_CODE": "301Y013",
+                        "STAT_CODE": "901Y013",
                         "TIME": "202402",
                         "DATA_VALUE": "-3.80",
-                        "UNIT_NAME": "조원",
+                        "UNIT_NAME": "십억원",
                     },
                 ]
             }
@@ -46,6 +46,8 @@ class TestGetFiscalBalance:
         assert {"date", "value", "unit"} <= set(df.columns)
         assert df["value"].iloc[0] == -5.20
         assert len(df) == 2
+        # 통합재정수지(C)를 조회해야 한다. A는 총수입, B는 총지출및순융자.
+        assert responses.calls[0].request.url.endswith("/901Y013/M/202401/202402/C")
 
     @responses.activate
     def test_empty_response_returns_empty_df(self):
