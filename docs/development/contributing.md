@@ -276,8 +276,11 @@ export ECOS_API_KEY=...   # 한국은행 발급 인증키
 # StatisticTableList를 받아 src/ecos/data/catalog.csv.gz 재생성
 uv run python scripts/audit_codes.py snapshot
 
+# 스냅샷으로 카탈로그 문서 재생성 (API 키 불필요)
+uv run python scripts/audit_codes.py catalog -o docs/reference/ecos_code_catalog.md
+
 # 변경 확인 후 커밋
-git diff --stat src/ecos/data/catalog.csv.gz
+git diff --stat src/ecos/data/catalog.csv.gz docs/reference/ecos_code_catalog.md
 ```
 
 스냅샷은 **결정적**으로 생성됩니다(줄바꿈 `\n`, gzip `mtime=0`, BOM 없는 UTF-8).
@@ -288,7 +291,7 @@ git diff --stat src/ecos/data/catalog.csv.gz
 ### 자동 재생성 (CI)
 
 `.github/workflows/refresh-catalog.yml` 가 분기 1회(및 수동 `workflow_dispatch`)
-스냅샷을 재생성하고, 변경이 있으면 자동으로 PR을 엽니다. 직접 푸시하지 않고 PR
+스냅샷과 카탈로그 문서를 재생성하고, 변경이 있으면 자동으로 PR을 엽니다. 직접 푸시하지 않고 PR
 리뷰를 거치므로, 카탈로그 변동 내역이 기록으로 남습니다.
 
 ## 이슈 리포팅
