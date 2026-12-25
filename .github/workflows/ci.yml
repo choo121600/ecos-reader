@@ -73,3 +73,29 @@ jobs:
 
       - name: Run unit tests
         run: uv run pytest -m "not e2e"
+
+  test-min-pandas:
+    name: Unit tests (minimum pandas)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Sync dev dependencies
+        run: uv sync --extra dev --python 3.11
+
+      # uv.lock은 최신 pandas만 고정하므로 pyproject.toml의 하한(pandas>=2.0.0)을 따로
+      # 검증한다. 하한을 바꾸면 이 버전도 함께 바꾼다. pandas 2.0은 NumPy 1.x ABI로 빌드됐다.
+      - name: Install minimum supported pandas
+        run: uv pip install "pandas==2.0.0" "numpy<2"
+
+      # --no-sync: uv run이 lock 버전으로 되돌리지 않게 한다.
+      - name: Run unit tests
+        run: uv run --no-sync pytest -m "not e2e"

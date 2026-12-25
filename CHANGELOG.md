@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `get_series()`: 항목축이 전부 결측인 표를 pandas 3.x에서 조회할 때 나던 `Pandas4Warning`을
+  제거했다. 반환값은 같다. (#207)
+
+### Changed
+- 동봉 카탈로그 스냅샷(`catalog.csv.gz`)을 ECOS 최신 상태로 갱신했다. (#205)
+
+### Tests
+- CI가 지원 하한인 pandas 2.0.0에서도 단위 테스트를 실행한다. 기존 매트릭스는 lock에 고정된
+  pandas 3.x만 검증했다.
+
+### Documentation
+- `IMPLEMENTATION_STATUS.md`에 큐레이션 함수 37개를 모두 싣고, 이미 구현된 수신·대출금리를
+  후보 목록에서 뺐다. 카탈로그 수치를 844노드(검색가능 617개)로 고쳤다.
+
 ## [0.9.0] - 2026-11-27
 
 > 하위호환 경고 릴리스. 기존 호출은 그대로 동작하며 `EcosDeprecationWarning`을 표시합니다.
