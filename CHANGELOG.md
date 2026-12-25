@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-25
+
+> 버그 수정 릴리스. `get_fiscal_balance()`의 반환값이 총수입에서 통합재정수지로 바뀝니다.
+
 ### Fixed
 - **`get_fiscal_balance()`가 통합재정수지가 아닌 총수입을 반환하던 버그를 수정했다.** 통계표
   `901Y013`의 항목을 `A`(총수입)에서 `C`(통합재정수지)로 바로잡았다. **반환값이 바뀐다**
@@ -592,7 +596,8 @@ v0.1.6 라이브 e2e 검증에서 드러난 follow-up(#2 Reliability epic)을 �
   - 기본 사용법 (`examples/basic_usage.py`)
   - 거시경제 대시보드 (`examples/macro_dashboard.py`)
 
-[Unreleased]: https://github.com/choo121600/ecos-reader/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/choo121600/ecos-reader/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/choo121600/ecos-reader/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/choo121600/ecos-reader/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/choo121600/ecos-reader/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/choo121600/ecos-reader/compare/v0.6.1...v0.7.0
