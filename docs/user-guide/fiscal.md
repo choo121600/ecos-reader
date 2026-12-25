@@ -34,8 +34,19 @@ df = ecos.get_fiscal_balance(
 | 컬럼 | 타입 | 설명 |
 |------|------|------|
 | `date` | datetime | 조회 월 |
-| `value` | float | 재정수지 (10억원) |
+| `value` | float | 해당 연도 1월부터의 누계 재정수지 (십억원) |
 | `unit` | str | 단위 (십억원) |
+
+!!! warning "값은 연초부터의 누계입니다"
+    `value`는 그 해 1월부터 해당 월까지의 누계입니다. **월별 값을 더하면 안 됩니다.**
+    연간 수지는 12월 값이고, 당월 수지는 같은 해 직전 월과의 차이입니다.
+
+    ```python
+    df = ecos.get_fiscal_balance(start_date="202001")
+    df["monthly"] = df.groupby(df["date"].dt.year)["value"].diff().fillna(df["value"])
+    ```
+
+    위 계산은 조회를 1월부터 시작해야 맞습니다.
 
 ### 시각화
 
@@ -43,7 +54,7 @@ df = ecos.get_fiscal_balance(
 import ecos
 import matplotlib.pyplot as plt
 
-# 통합재정수지 추이
+# 통합재정수지 추이 (연초부터의 누계)
 df = ecos.get_fiscal_balance(start_date="202001")
 
 # 조원 단위로 변환
@@ -52,7 +63,7 @@ df['value_trillion'] = df['value'] / 1000
 # 그래프
 df.set_index('date')['value_trillion'].plot(
     kind='bar',
-    title='통합재정수지 추이',
+    title='통합재정수지 추이 (연초 누계)',
     ylabel='재정수지 (조원)',
     figsize=(14, 6),
     grid=True,
@@ -66,37 +77,30 @@ plt.show()
 
 ## 실전 활용 예제
 
-### 재정수지 누적 분석
+### 연간 재정수지
+
+12월 누계가 그 해의 연간 수지입니다.
 
 ```python
 import ecos
+import matplotlib.pyplot as plt
 
 df = ecos.get_fiscal_balance(start_date="202001")
 
-# 조원 단위로 변환
-df['value_trillion'] = df['value'] / 1000
+# 12월 값만 선택하고 조원 단위로 변환
+december = df[df['date'].dt.month == 12]
+annual = (december.set_index(december['date'].dt.year)['value'] / 1000).rename_axis('연도')
 
-# 연도별 누적 재정수지 계산
-df['year'] = df['date'].dt.year
-annual_balance = df.groupby('year')['value_trillion'].sum().reset_index()
-annual_balance.columns = ['연도', '누적수지']
+print("연간 통합재정수지 (조원):")
+print(annual)
 
-print("연도별 통합재정수지 누적:")
-print(annual_balance)
-
-# 시각화
-import matplotlib.pyplot as plt
-
-annual_balance.plot(
-    x='연도',
-    y='누적수지',
+annual.plot(
     kind='bar',
-    title='연도별 통합재정수지 누적',
-    ylabel='누적 재정수지 (조원)',
+    title='연간 통합재정수지',
+    ylabel='재정수지 (조원)',
     figsize=(10, 6),
     grid=True,
-    legend=False,
-    color=['red' if x < 0 else 'blue' for x in annual_balance['누적수지']]
+    color=['red' if x < 0 else 'blue' for x in annual]
 )
 plt.axhline(y=0, color='black', linestyle='-', linewidth=1)
 plt.xticks(rotation=0)
@@ -104,102 +108,53 @@ plt.tight_layout()
 plt.show()
 ```
 
-### 재정 건전성 평가
+### 당월 수지와 계절성 분석
 
 ```python
 import ecos
-
-df = ecos.get_fiscal_balance(start_date="202001")
-
-# 조원 단위로 변환
-df['value_trillion'] = df['value'] / 1000
-
-# 통계 분석
-total_surplus = df[df['value_trillion'] > 0]['value_trillion'].sum()
-total_deficit = df[df['value_trillion'] < 0]['value_trillion'].sum()
-net_balance = df['value_trillion'].sum()
-
-surplus_months = (df['value_trillion'] > 0).sum()
-deficit_months = (df['value_trillion'] < 0).sum()
-
-print("재정 건전성 분석:")
-print(f"총 흑자: {total_surplus:.2f}조원 ({surplus_months}개월)")
-print(f"총 적자: {total_deficit:.2f}조원 ({deficit_months}개월)")
-print(f"순 재정수지: {net_balance:.2f}조원")
-print(f"평균 월간 수지: {df['value_trillion'].mean():.2f}조원")
-
-# 건전성 판단
-if net_balance > 0:
-    print("\n✅ 재정 흑자 상태")
-elif net_balance > -10:
-    print("\n⚠️ 소폭 재정 적자 상태")
-else:
-    print("\n❌ 대규모 재정 적자 상태")
-```
-
-### 계절성 분석
-
-```python
-import ecos
-import pandas as pd
 import matplotlib.pyplot as plt
 
+# 당월 수지를 구하려면 1월부터 조회해야 함
 df = ecos.get_fiscal_balance(start_date="201001")
 
-# 조원 단위로 변환
-df['value_trillion'] = df['value'] / 1000
+# 누계 → 당월 수지 (조원). 1월은 누계가 곧 당월 값
+df['monthly'] = df.groupby(df['date'].dt.year)['value'].diff().fillna(df['value']) / 1000
 
-# 월별 평균 계산
-df['month'] = df['date'].dt.month
-monthly_avg = df.groupby('month')['value_trillion'].mean().reset_index()
-monthly_avg.columns = ['월', '평균수지']
+monthly_avg = df.groupby(df['date'].dt.month)['monthly'].mean().rename_axis('월')
 
-# 시각화
+print("월별 평균 재정수지 (조원):")
+print(monthly_avg)
+
 monthly_avg.plot(
-    x='월',
-    y='평균수지',
     kind='bar',
     title='월별 평균 재정수지 (계절성)',
     ylabel='평균 재정수지 (조원)',
     figsize=(12, 6),
     grid=True,
-    legend=False,
-    color=['red' if x < 0 else 'blue' for x in monthly_avg['평균수지']]
+    color=['red' if x < 0 else 'blue' for x in monthly_avg]
 )
 plt.axhline(y=0, color='black', linestyle='-', linewidth=1)
 plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
-
-print("\n월별 평균 재정수지:")
-print(monthly_avg.to_string(index=False))
 ```
 
-### 재정수지 vs GDP
+### GDP 대비 재정수지
 
 ```python
 import ecos
-import pandas as pd
 
-# 데이터 조회
-fiscal = ecos.get_fiscal_balance(start_date="202001")
-gdp = ecos.get_gdp(frequency="quarterly", basis="nominal", start_date="2020Q1")
+fiscal = ecos.get_fiscal_balance(start_date="202001", end_date="202412")
+gdp = ecos.get_gdp(frequency="annual", basis="nominal", start_date="2020", end_date="2024")
 
-# 조원 단위로 변환
-fiscal['value_trillion'] = fiscal['value'] / 1000
+# 둘 다 십억원 단위. 재정수지는 12월 누계가 연간 값
+december = fiscal[fiscal['date'].dt.month == 12]
+balance = december.set_index(december['date'].dt.year)['value']
+nominal_gdp = gdp.set_index(gdp['date'].dt.year)['value']
 
-# 분기별 재정수지 합계
-fiscal['year_quarter'] = fiscal['date'].dt.to_period('Q')
-quarterly_fiscal = fiscal.groupby('year_quarter')['value_trillion'].sum().reset_index()
-quarterly_fiscal.columns = ['분기', '재정수지']
-
-print("분기별 재정수지:")
-print(quarterly_fiscal)
-
-# GDP 대비 재정수지 비율 분석 (개념적 예시)
-# 주의: GDP는 성장률이므로 실제로는 GDP 절댓값이 필요함
-print("\n참고: GDP 대비 재정수지 비율 계산을 위해서는")
-print("      명목 GDP 절댓값이 필요합니다.")
+ratio = (balance / nominal_gdp * 100).round(2).rename_axis('연도')
+print("명목 GDP 대비 통합재정수지 (%):")
+print(ratio)
 ```
 
 ## 다음 단계

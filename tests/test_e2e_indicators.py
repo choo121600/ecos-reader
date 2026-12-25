@@ -248,13 +248,16 @@ class TestE2EFiscalIndicators:
 
     def test_get_fiscal_balance(self):
         """통합재정수지 조회"""
-        df = ecos.get_fiscal_balance(start_date="202301", end_date="202312")
+        period = {"start_date": "202301", "end_date": "202312"}
+        df = ecos.get_fiscal_balance(**period)
+        revenue = ecos.get_series("901Y013", "M", item_code="A", **period)
+        spending = ecos.get_series("901Y013", "M", item_code="B", **period)
 
-        assert not df.empty
-        assert "date" in df.columns
-        assert "value" in df.columns
-        assert "unit" in df.columns
-        assert len(df) > 0
+        assert len(df) == 12
+        assert {"date", "value", "unit"} <= set(df.columns)
+        # 수지 = 총수입 - 총지출및순융자 (십억원 반올림 오차 허용)
+        expected = revenue["value"].to_numpy() - spending["value"].to_numpy()
+        assert df["value"].to_numpy() == pytest.approx(expected, abs=2)
 
 
 class TestE2EStockIndicators:
