@@ -79,6 +79,8 @@ from .indicators import (
     get_cpi,
     get_cpi_by_category,
     get_cpi_monthly,
+    # 고용 지표
+    get_employment_rate,
     # 환율 지표
     get_exchange_rate,
     get_facility_investment,
@@ -109,6 +111,7 @@ from .indicators import (
     # 무역 지표
     get_trade,
     get_treasury_yield,
+    get_unemployment_rate,
     get_yield_spread,
     list_indicators,
 )
@@ -180,6 +183,9 @@ __all__ = [
     "get_facility_investment",
     "get_composite_index",
     "get_retail_sales",
+    # 고용 지표
+    "get_unemployment_rate",
+    "get_employment_rate",
     # 무역 지표
     "get_trade",
     # 주식시장 지표

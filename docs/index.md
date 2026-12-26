@@ -10,7 +10,7 @@ ecos-reader는 동등한 두 진입점을 제공합니다. 둘 다 정규화된 
 
 | | 큐레이션 함수 | 범용 조회 |
 |---|---|---|
-| **함수** | `get_base_rate()`, `get_cpi()`, `get_gdp()` … (37개) | `get_series(stat_code, period, …)` |
+| **함수** | `get_base_rate()`, `get_cpi()`, `get_gdp()` … (39개) | `get_series(stat_code, period, …)` |
 | **언제** | 자주 쓰는 고가치 지표를 검증된 인자로 바로 | ECOS의 **어떤 통계표든** 직접 |
 | **탐색** | 함수 시그니처가 곧 옵션 | `search_tables()` / `list_tables()` / `list_items()` (오프라인 카탈로그) |
 | **도달 범위** | 큐레이션된 핵심 지표 | ECOS 전체 (도달 못 하는 통계 없음) |
@@ -83,11 +83,11 @@ df = ecos.get_series(
 
 ## 커버리지
 
-ECOS 전체 통계는 `get_series` 로 100% 도달할 수 있고, 그 위에 **큐레이션 편의 함수 37개**가
+ECOS 전체 통계는 `get_series` 로 100% 도달할 수 있고, 그 위에 **큐레이션 편의 함수 39개**가
 도메인별로 제공됩니다. [통계표 카탈로그](reference/ecos_code_catalog.md)는 패키지에 동봉되어 오프라인으로
 탐색합니다. 표별 상세 현황은 [구현 현황](https://github.com/choo121600/ecos-reader/blob/main/IMPLEMENTATION_STATUS.md)을 참고하세요.
 
-### 큐레이션 함수 도메인 (37개)
+### 큐레이션 함수 도메인 (39개)
 
 | 도메인 | 함수 |
 |--------|------|
@@ -96,6 +96,7 @@ ECOS 전체 통계는 `get_series` 로 100% 도달할 수 있고, 그 위에 **�
 | 성장 (6) | `get_gdp`, `get_gdp_deflator`, `get_gdp_growth_rate`, `get_gdp_by_industry`, `get_gdp_by_expenditure`, `get_gdp_deflator_by_industry` |
 | 통화·가계금융 (8) | `get_money_supply`, `get_bank_lending`, `get_m1_variants`, `get_m2_variants`, `get_m2_by_holder`, `get_household_credit`, `get_household_lending_detail`, `get_borrower_loan` |
 | 실물경기 (4) | `get_industrial_production`, `get_facility_investment`, `get_composite_index`, `get_retail_sales` |
+| 고용 (2) | `get_unemployment_rate`, `get_employment_rate` |
 | 심리 (2) | `get_business_sentiment`, `get_consumer_sentiment` |
 | 금융시장 (3) | `get_stock_index`, `get_investor_trading`, `get_bond_market` |
 | 환율 (1) | `get_exchange_rate` |

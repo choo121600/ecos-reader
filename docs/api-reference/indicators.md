@@ -146,6 +146,16 @@
     options:
       heading_level: 3
 
+## 고용 지표
+
+::: ecos.get_unemployment_rate
+    options:
+      heading_level: 3
+
+::: ecos.get_employment_rate
+    options:
+      heading_level: 3
+
 ## 심리 지표
 
 ::: ecos.get_business_sentiment

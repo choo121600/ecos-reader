@@ -107,6 +107,7 @@ nav:
       - 재정 지표: user-guide/fiscal.md
       - 금융시장 지표: user-guide/financial-markets.md
       - 실물경기 지표: user-guide/real-economy.md
+      - 고용 지표: user-guide/labor.md
       - 심리 지표: user-guide/sentiment.md
       - 환율 지표: user-guide/forex.md
       - 국제수지 지표: user-guide/bop.md

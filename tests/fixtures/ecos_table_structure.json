@@ -441,6 +441,17 @@
    "M"
   ]
  },
+ "901Y027": {
+  "axes": {
+   "item_code1": 57,
+   "item_code2": 2
+  },
+  "cycles": [
+   "A",
+   "M",
+   "Q"
+  ]
+ },
  "901Y033": {
   "axes": {
    "item_code1": 5,

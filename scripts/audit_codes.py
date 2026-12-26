@@ -223,6 +223,12 @@ def build_cases() -> list[Case]:
             ("총지수",),
         )
     )
+    # 고용
+    for label, item, name in (
+        ("unemployment_rate", const.ITEM_UNEMPLOYMENT_RATE, "실업률"),
+        ("employment_rate", const.ITEM_EMPLOYMENT_RATE, "고용률"),
+    ):
+        cases.append(Case("labor", label, const.STAT_LABOR_FORCE, item, name, True, (name,)))
     # 심리
     cases.append(
         Case(

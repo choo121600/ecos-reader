@@ -68,6 +68,8 @@ def _single_series_mappings() -> list[tuple[str, str, str, str | None]]:
         ("retail_sales", c.STAT_RETAIL_SALES, c.ITEM_RETAIL_SALES, None),  # 단위는 index축(item2)
         ("stock_daily", c.STAT_STOCK_DAILY, c.ITEM_STOCK_INDEX_DAILY, "1980.01.04=100"),
         ("stock_monthly", c.STAT_STOCK_MONTHLY, c.ITEM_STOCK_INDEX_MONTHLY, "1980.01.04=100"),
+        ("unemployment_rate", c.STAT_LABOR_FORCE, c.ITEM_UNEMPLOYMENT_RATE, "%"),
+        ("employment_rate", c.STAT_LABOR_FORCE, c.ITEM_EMPLOYMENT_RATE, "%"),
         ("csi", c.STAT_CSI, c.ITEM_CSI, None),  # ECOS 단위 미제공
         ("bank_lending_all", c.STAT_BANK_LENDING, c.BANK_LENDING_ITEMS["all"], "십억원"),
     ]
@@ -188,6 +190,7 @@ def _period_checks() -> list[tuple[str, str, str]]:
     for per in ("M", "Q", "A"):
         p.append((f"bop/{per}", c.STAT_BOP, per))
         p.append((f"retail/{per}", c.STAT_RETAIL_SALES, per))
+        p.append((f"labor/{per}", c.STAT_LABOR_FORCE, per))
     for per in ("M", "A"):
         p.append((f"trade/{per}", c.STAT_TRADE, per))
     # money_supply / m1 / m2 / m2_holder — 월간
