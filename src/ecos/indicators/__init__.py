@@ -38,6 +38,9 @@ from .interest_rate import (
     get_yield_spread,
 )
 
+# 고용 지표
+from .labor import get_employment_rate, get_unemployment_rate
+
 # 통화 지표
 from .money import (
     get_bank_lending,

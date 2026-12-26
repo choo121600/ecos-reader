@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **고용 지표**: `get_unemployment_rate()`(실업률)와 `get_employment_rate()`(고용률, 15세 이상).
+  통계표 `901Y027`(경제활동인구)을 월/분기/연 주기, 원계열/계절조정으로 조회한다. ECOS가
+  제공하지 않는 계절조정 연간 조합은 `ValueError`로 안내한다.
+
 ### Changed
 - 동봉 카탈로그 스냅샷을 ECOS 최신 상태로 갱신했다(844 → 867노드, 검색가능 617 → 636개). (#216)
 

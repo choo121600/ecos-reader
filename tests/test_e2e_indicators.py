@@ -1085,6 +1085,47 @@ class TestE2ERealEconomyIndicators:
         assert len(total) == total["date"].nunique()
 
 
+class TestE2ELaborIndicators:
+    """고용 지표(실업률/고용률) E2E 테스트"""
+
+    @pytest.mark.parametrize("seasonal_adj", [False, True])
+    def test_rates_match_headcounts(self, seasonal_adj):
+        """실업률·고용률이 같은 표의 인원수로 계산한 비율과 일치한다 (항목 오매핑 차단)."""
+        period = {"start_date": "202301", "end_date": "202312"}
+        series = "I28B" if seasonal_adj else "I28A"
+
+        def headcount(item):
+            df = ecos.get_series("901Y027", "M", item_code=[item, series], **period)
+            return df["value"].to_numpy()
+
+        population, labor_force = headcount("I61A"), headcount("I61B")
+        employed, unemployed = headcount("I61BA"), headcount("I61BB")
+        unemployment = ecos.get_unemployment_rate(seasonal_adj=seasonal_adj, **period)
+        employment = ecos.get_employment_rate(seasonal_adj=seasonal_adj, **period)
+
+        for df in (unemployment, employment):
+            assert df.columns.tolist() == ["date", "value", "unit"]
+            assert len(df) == 12
+            assert (df["unit"] == "%").all()
+        # 소수 첫째 자리 반올림 오차 허용
+        assert unemployment["value"].to_numpy() == pytest.approx(
+            unemployed / labor_force * 100, abs=0.11
+        )
+        assert employment["value"].to_numpy() == pytest.approx(
+            employed / population * 100, abs=0.11
+        )
+
+    @pytest.mark.parametrize(
+        ("frequency", "start", "end", "rows"),
+        [("quarterly", "2023Q1", "2023Q4", 4), ("annual", "2020", "2023", 4)],
+    )
+    def test_other_frequencies(self, frequency, start, end, rows):
+        for func in (ecos.get_unemployment_rate, ecos.get_employment_rate):
+            df = func(start_date=start, end_date=end, frequency=frequency)
+            assert len(df) == rows
+            assert df["value"].notna().all()
+
+
 class TestE2ETradeIndicators:
     """무역 지표(수출입) E2E 테스트 (#127)"""
 

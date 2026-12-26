@@ -357,6 +357,17 @@ def build_specs():
                 "facility",
             )
         )
+        for name, rng in (("unemployment_rate", (1, 10)), ("employment_rate", (50, 75))):
+            s.append(
+                spec(
+                    f"{name}[sa={sa}]",
+                    "sentiment",
+                    lambda name=name, sa=sa: getattr(ecos, f"get_{name}")(seasonal_adj=sa),
+                    "%",
+                    rng,
+                    name,
+                )
+            )
     return s
 
 

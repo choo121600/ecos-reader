@@ -172,6 +172,14 @@ RETAIL_SALES_INDEX_ITEMS: dict[str, str] = {
     "seasonal": "T3",  # 계절조정지수
 }
 
+# 고용 (901Y027 경제활동인구, 월/분기/연, %). 2-축: item_code1=항목 × item_code2=계열.
+# 계절조정 연간은 행은 있으나 값이 null 이다. 라이브 검증.
+STAT_LABOR_FORCE = "901Y027"
+ITEM_UNEMPLOYMENT_RATE = "I61BC"  # 실업률
+ITEM_EMPLOYMENT_RATE = "I61E"  # 고용률 (15세 이상)
+ITEM_LABOR_ORIGINAL = "I28A"  # 원계열
+ITEM_LABOR_SEASONAL = "I28B"  # 계절조정
+
 # 경기종합지수 (901Y067, 월, 2020=100). 선행/동행/후행 종합지수. 라이브 검증.
 STAT_COMPOSITE_INDEX = "901Y067"
 COMPOSITE_INDEX_ITEMS: dict[str, str] = {

@@ -469,6 +469,25 @@ def build():
             ),
             lambda it=it, p=p: _single(_raw(c.STAT_FACILITY_INVESTMENT, p, it)),
         )
+    for name, it in (
+        ("unemployment_rate", c.ITEM_UNEMPLOYMENT_RATE),
+        ("employment_rate", c.ITEM_EMPLOYMENT_RATE),
+    ):
+        for sa, fr in itertools.product((False, True), ("monthly", "quarterly", "annual")):
+            if sa and fr == "annual":
+                continue  # ECOS 미제공(계절조정 연간) — 함수가 ValueError
+            p = PMAP[fr]
+            ic2 = c.ITEM_LABOR_SEASONAL if sa else c.ITEM_LABOR_ORIGINAL
+            add_single(
+                f"{name}[sa={sa},{fr}]",
+                "sentiment",
+                lambda name=name, sa=sa, fr=fr, p=p: _single(
+                    getattr(ecos, f"get_{name}")(
+                        start_date=_rng(p)[0], end_date=_rng(p)[1], seasonal_adj=sa, frequency=fr
+                    )
+                ),
+                lambda it=it, ic2=ic2, p=p: _single(_raw(c.STAT_LABOR_FORCE, p, [it, ic2])),
+            )
     return e
 
 

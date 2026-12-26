@@ -189,6 +189,19 @@ def single_checks():
             lambda sa=sa: _ser(ecos.get_facility_investment(start_date="202301", end_date="202312", seasonal=sa)),
             lambda it=it: _ser(_raw(c.STAT_FACILITY_INVESTMENT, "M", it, "202301", "202312")),
         )
+    for name, it in (
+        ("unemployment_rate", c.ITEM_UNEMPLOYMENT_RATE),
+        ("employment_rate", c.ITEM_EMPLOYMENT_RATE),
+    ):
+        for sa, ic2 in ((False, c.ITEM_LABOR_ORIGINAL), (True, c.ITEM_LABOR_SEASONAL)):
+            add(
+                f"{name}[sa={sa}]",
+                "real",
+                lambda name=name, sa=sa: _ser(
+                    getattr(ecos, f"get_{name}")(start_date="202301", end_date="202312", seasonal_adj=sa)
+                ),
+                lambda it=it, ic2=ic2: _ser(_raw(c.STAT_LABOR_FORCE, "M", [it, ic2], "202301", "202312")),
+            )
     for sec, it in c.BSI_SECTOR_ITEMS.items():
         add(
             f"bsi[{sec}]",

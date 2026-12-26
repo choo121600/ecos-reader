@@ -85,7 +85,7 @@ ecos-reader는 동등한 두 진입점을 제공하며, 둘 다 정규화된 lon
 
 | | 큐레이션 함수 | 범용 조회 |
 |---|---|---|
-| **함수** | `get_base_rate()`, `get_cpi()`, `get_gdp()` … (37개) | `get_series(stat_code, period, …)` |
+| **함수** | `get_base_rate()`, `get_cpi()`, `get_gdp()` … (39개) | `get_series(stat_code, period, …)` |
 | **언제** | 자주 쓰는 고가치 지표를 검증된 인자로 바로 | ECOS의 **어떤 통계표든** 직접 |
 | **탐색** | 함수 시그니처가 곧 옵션 | `search_tables()` / `list_tables()` / `list_items()` (오프라인) |
 | **도달 범위** | 큐레이션된 핵심 지표 | ECOS 전체 (도달 못 하는 통계 없음) |
@@ -179,10 +179,17 @@ print(items[["item_code", "item_name", "cycle"]].head())
 
 | 함수 | 설명 | 주기 |
 |-----|------|-----|
-| `get_industrial_production(seasonal)` | 전산업생산지수 (원계열/계절조정) | 월 |
-| `get_facility_investment(seasonal)` | 설비투자지수 (원지수/계절조정) | 월 |
+| `get_industrial_production(seasonal_adj, frequency)` | 전산업생산지수 (원계열/계절조정) | 월/분기/연 |
+| `get_facility_investment(seasonal_adj, frequency)` | 설비투자지수 (원지수/계절조정) | 월/분기/연 |
 | `get_composite_index(index)` | 경기종합지수 (선행/동행/후행) | 월 |
 | `get_retail_sales(index, frequency)` | 소매판매액지수 (불변/경상/계절조정) | 월/분기/연 |
+
+### 고용 지표
+
+| 함수 | 설명 | 주기 |
+|-----|------|-----|
+| `get_unemployment_rate(seasonal_adj, frequency)` | 실업률 (원계열/계절조정) | 월/분기/연 |
+| `get_employment_rate(seasonal_adj, frequency)` | 고용률, 15세 이상 (원계열/계절조정) | 월/분기/연 |
 
 ### 심리 지표
 
@@ -412,7 +419,7 @@ mkdocs serve
 
 ## 프로젝트 문서
 
-- **[구현 현황](IMPLEMENTATION_STATUS.md)**: 2계층 커버리지 모델 — `get_series`로 ECOS 전체 도달 + 큐레이션 함수 37개. 동봉 카탈로그의 전체 통계표는 [카탈로그 문서](docs/reference/ecos_code_catalog.md) 참고
+- **[구현 현황](IMPLEMENTATION_STATUS.md)**: 2계층 커버리지 모델 — `get_series`로 ECOS 전체 도달 + 큐레이션 함수 39개. 동봉 카탈로그의 전체 통계표는 [카탈로그 문서](docs/reference/ecos_code_catalog.md) 참고
 - **[기여 가이드](CONTRIBUTING.md)**: 프로젝트 기여 방법
 - **[변경 이력](CHANGELOG.md)**: 버전별 변경사항
 
