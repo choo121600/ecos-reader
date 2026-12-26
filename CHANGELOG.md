@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- 동봉 카탈로그 스냅샷을 ECOS 최신 상태로 갱신했다(844 → 867노드, 검색가능 617 → 636개). (#216)
+
+### Documentation
+- 통계표 카탈로그 문서를 동봉 스냅샷에서 생성하고, 스냅샷 자동 갱신 때 함께 갱신한다. (#215)
+
 ## [0.9.1] - 2026-12-25
 
 > 버그 수정 릴리스. `get_fiscal_balance()`의 반환값이 총수입에서 통합재정수지로 바뀝니다.

@@ -15,11 +15,11 @@ v0.5.0부터 커버리지를 **"구현된 표 N개 / 전체"** 비율이 아니�
 
 | 항목 | 수치 |
 |------|------|
-| **동봉 카탈로그 통계표** | 844개 (검색가능 `srch_yn=Y` **617개**) |
+| **동봉 카탈로그 통계표** | [카탈로그 문서](docs/reference/ecos_code_catalog.md) 참고 (스냅샷에서 자동 생성) |
 | **범용 접근 도달 가능** | 전체 100% (`get_series`) |
 | **큐레이션 편의 함수** | 37개 (아래) |
 
-> 동봉 카탈로그 스냅샷은 `src/ecos/data/catalog.csv.gz`(844노드/검색가능 617)이며
+> 동봉 카탈로그 스냅샷은 `src/ecos/data/catalog.csv.gz`이며
 > `scripts/audit_codes.py snapshot` 으로 재생성한다(#105). 과거 문서의 664/43 수치는
 > v0.1.5 시절 기준으로 폐기되었다.
 
@@ -240,7 +240,7 @@ v0.5.0부터 커버리지를 **"구현된 표 N개 / 전체"** 비율이 아니�
 
 ## 참고 자료
 
-- **동봉 카탈로그 스냅샷**: `src/ecos/data/catalog.csv.gz` (844노드/검색가능 617).
+- **동봉 카탈로그 스냅샷**: `src/ecos/data/catalog.csv.gz`.
   `ecos.search_tables()`/`list_tables()`/`get_table_tree()` 로 조회, `scripts/audit_codes.py snapshot` 으로 재생성.
 - **범용 조회**: `ecos.get_series(stat_code, period, ...)` — 카탈로그의 어떤 표든 도달 가능.
 - **ECOS Open API 공식 문서**: https://ecos.bok.or.kr/api/

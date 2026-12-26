@@ -412,7 +412,7 @@ mkdocs serve
 
 ## 프로젝트 문서
 
-- **[구현 현황](IMPLEMENTATION_STATUS.md)**: 2계층 커버리지 모델 — `get_series`로 ECOS 전체 도달 + 큐레이션 함수 37개. 동봉 카탈로그 844노드(검색가능 617개)
+- **[구현 현황](IMPLEMENTATION_STATUS.md)**: 2계층 커버리지 모델 — `get_series`로 ECOS 전체 도달 + 큐레이션 함수 37개. 동봉 카탈로그의 전체 통계표는 [카탈로그 문서](docs/reference/ecos_code_catalog.md) 참고
 - **[기여 가이드](CONTRIBUTING.md)**: 프로젝트 기여 방법
 - **[변경 이력](CHANGELOG.md)**: 버전별 변경사항
 
