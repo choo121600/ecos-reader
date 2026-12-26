@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-26
+
+> 실업률·고용률 조회 함수를 추가한 릴리스. 기존 API 변경은 없습니다.
+
 ### Added
 - **고용 지표**: `get_unemployment_rate()`(실업률)와 `get_employment_rate()`(고용률, 15세 이상).
   통계표 `901Y027`(경제활동인구)을 월/분기/연 주기, 원계열/계절조정으로 조회한다. ECOS가
@@ -607,7 +611,8 @@ v0.1.6 라이브 e2e 검증에서 드러난 follow-up(#2 Reliability epic)을 �
   - 기본 사용법 (`examples/basic_usage.py`)
   - 거시경제 대시보드 (`examples/macro_dashboard.py`)
 
-[Unreleased]: https://github.com/choo121600/ecos-reader/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/choo121600/ecos-reader/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/choo121600/ecos-reader/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/choo121600/ecos-reader/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/choo121600/ecos-reader/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/choo121600/ecos-reader/compare/v0.7.0...v0.8.0
