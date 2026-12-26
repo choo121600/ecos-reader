@@ -6,10 +6,27 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 
 import ecos
 from ecos.catalog import _ROOT_PARENT, _load_catalog
+
+_REPO = Path(__file__).resolve().parent.parent
+# scripts/ 를 import 경로에 추가 (audit_codes 는 패키지가 아닌 스크립트).
+if str(_REPO / "scripts") not in sys.path:
+    sys.path.insert(0, str(_REPO / "scripts"))
+
+import audit_codes as audit  # noqa: E402
+
+
+def test_catalog_doc_matches_bundled_snapshot():
+    """카탈로그 문서가 동봉 스냅샷과 어긋나면 `audit_codes.py catalog` 재실행이 필요하다."""
+    rendered = audit.render_catalog(audit.read_catalog_snapshot(audit.DEFAULT_SNAPSHOT))
+    doc = _REPO / "docs" / "reference" / "ecos_code_catalog.md"
+    assert doc.read_text(encoding="utf-8") == rendered
 
 
 class TestLoadCatalog:

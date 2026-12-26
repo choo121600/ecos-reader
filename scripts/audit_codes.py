@@ -465,17 +465,13 @@ def run_audit(client: EcosClient, *, do_search: bool, only: str | None) -> int:
 # ============================================================================
 
 
-def run_catalog(client: EcosClient, *, out: Path | None, with_items: bool) -> int:
-    payload = client.get_statistic_table_list("")
-    block = payload.get("StatisticTableList", {}) if isinstance(payload, dict) else {}
-    rows = block.get("row") or []
-    total = block.get("list_total_count", len(rows))
-
+def render_catalog(rows: list[dict]) -> str:
+    """통계표 행 목록을 카탈로그 markdown 본문으로 렌더링한다."""
     lines: list[str] = []
     lines.append("# ECOS 전체 통계표 카탈로그")
     lines.append("")
     lines.append("> `scripts/audit_codes.py catalog` 자동 생성 — 수기 편집 금지.")
-    lines.append(f"> StatisticTableList 전체 {total}개 통계표.")
+    lines.append(f"> StatisticTableList 전체 {len(rows)}개 통계표.")
     lines.append("")
     searchable_total = sum(1 for r in rows if r.get("SRCH_YN") == "Y")
     lines.append(f"> 검색가능(SRCH_YN=Y, 실제 데이터 조회 대상) {searchable_total}개.")
@@ -484,13 +480,23 @@ def run_catalog(client: EcosClient, *, out: Path | None, with_items: bool) -> in
     lines.append("|---|---|---|---|---|")
     for r in rows:
         code = r.get("STAT_CODE", "")
-        name = str(r.get("STAT_NAME", "")).replace("|", "/")
+        # ECOS 통계명 일부는 끝에 공백이나 \r 이 붙어 있어 표 행이 깨진다.
+        name = str(r.get("STAT_NAME", "")).strip().replace("|", "/")
         cycle = r.get("CYCLE", "") or "-"
         srch = r.get("SRCH_YN", "")
         parent = r.get("P_STAT_CODE", "") or "-"
         lines.append(f"| {code} | {name} | {cycle} | {srch} | {parent} |")
+    return "\n".join(lines) + "\n"
+
+
+def run_catalog(*, out: Path | None, with_items: bool) -> int:
+    """동봉 스냅샷으로 카탈로그 문서를 만든다. ``with_items`` 일 때만 API를 호출한다."""
+    rows = read_catalog_snapshot(DEFAULT_SNAPSHOT)
+    text = render_catalog(rows)
 
     if with_items:
+        client = _client()
+        lines: list[str] = []
         lines.append("")
         lines.append("## 통계표별 항목 목록 (--items)")
         searchable = [r for r in rows if (r.get("SRCH_YN") == "Y") and r.get("STAT_CODE")]
@@ -514,12 +520,12 @@ def run_catalog(client: EcosClient, *, out: Path | None, with_items: bool) -> in
                 lines.append(f"| {ic} | {nm} | {cy} | {span} |")
             if i % 50 == 0:
                 print(f"  ... {i}/{len(searchable)} 통계표 크롤")
+        text += "\n".join(lines) + "\n"
 
-    text = "\n".join(lines) + "\n"
     if out:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
-        print(f"카탈로그 {total}개 통계표 → {out}")
+        print(f"카탈로그 {len(rows)}개 통계표 → {out}")
     else:
         print(text)
     return 0
@@ -588,6 +594,14 @@ def write_catalog_snapshot(rows: list[dict], out: Path) -> int:
     return len(rows)
 
 
+def read_catalog_snapshot(path: Path) -> list[dict]:
+    """스냅샷을 ``write_catalog_snapshot`` 이 받는 원시 키 행 목록으로 읽는다."""
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
+        return [
+            {raw: row[col] for col, raw in _SNAPSHOT_RAW_KEYS.items()} for row in csv.DictReader(f)
+        ]
+
+
 def run_snapshot(client: EcosClient, *, out: Path) -> int:
     rows = _fetch_table_list(client)
     if not rows:
@@ -620,9 +634,11 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("--search", action="store_true", help="최근 윈도우 데이터 유무까지 확인")
     pa.add_argument("--only", default=None, help="그룹명으로 필터 (예: forex)")
 
-    pc = sub.add_parser("catalog", help="ECOS 전체 통계표 덤프 (markdown 문서)")
+    pc = sub.add_parser("catalog", help="동봉 스냅샷으로 통계표 markdown 문서 생성")
     pc.add_argument("-o", "--out", type=Path, default=None, help="출력 markdown 경로")
-    pc.add_argument("--items", action="store_true", help="통계표별 항목까지 크롤 (대량)")
+    pc.add_argument(
+        "--items", action="store_true", help="통계표별 항목까지 크롤 (대량, API 키 필요)"
+    )
 
     ps = sub.add_parser("snapshot", help="동봉 카탈로그 스냅샷(csv.gz) 재생성")
     ps.add_argument(
@@ -634,12 +650,12 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     args = ap.parse_args(argv)
-    client = _client()
+    if args.mode == "catalog":
+        return run_catalog(out=args.out, with_items=args.items)
 
+    client = _client()
     if args.mode == "audit":
         return run_audit(client, do_search=args.search, only=args.only)
-    if args.mode == "catalog":
-        return run_catalog(client, out=args.out, with_items=args.items)
     if args.mode == "snapshot":
         return run_snapshot(client, out=args.out)
     return 2
